@@ -33,6 +33,9 @@ typedef struct {
     GtkWidget *dev, *scan_btn, *lookup_chk, *http_chk, *server;
     GtkWidget *a_artist, *a_album, *a_year, *a_genre;
     GtkListStore *store;
+    GtkWidget *tree;
+    GtkTreeViewColumn *title_col, *artist_col;
+    gboolean chain;       /* Enter/Tab pressed in the cell editor: continue with the next track */
     GtkWidget *auto_chk, *fmt, *level, *dither, *paranoia, *rip_btn;
     /* SACD tab */
     GtkWidget *s_input, *s_mc, *s_pcm, *s_rate, *s_bits, *s_fmt, *s_btn;
@@ -459,12 +462,102 @@ static void on_auto_toggled(GtkWidget *w, gpointer d)
     on_deemph_set(w, GINT_TO_POINTER(gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(w)) ? 2 : 0));
 }
 
+static gboolean row_is_audio(GtkTreePath *path)
+{
+    GtkTreeIter it;
+    gboolean audio = FALSE;
+    if (gtk_tree_model_get_iter(GTK_TREE_MODEL(A.store), &it, path))
+        gtk_tree_model_get(GTK_TREE_MODEL(A.store), &it, COL_AUDIO, &audio, -1);
+    return audio;
+}
+
+/* Double-click or Enter on a row: edit its title (or artist when that cell was used). */
+static void on_row_activated(GtkTreeView *tv, GtkTreePath *path, GtkTreeViewColumn *col, gpointer d)
+{
+    (void)tv; (void)d;
+    if (!row_is_audio(path)) return;
+    gtk_tree_view_set_cursor(GTK_TREE_VIEW(A.tree), path,
+                             col == A.artist_col ? A.artist_col : A.title_col, TRUE);
+}
+
+/* F2 edits the title of the current row. */
+static gboolean on_tree_key(GtkWidget *w, GdkEventKey *ev, gpointer d)
+{
+    (void)w; (void)d;
+    if (ev->keyval != GDK_KEY_F2) return FALSE;
+    GtkTreePath *p = NULL;
+    gtk_tree_view_get_cursor(GTK_TREE_VIEW(A.tree), &p, NULL);
+    if (!p) return FALSE;
+    if (row_is_audio(p)) gtk_tree_view_set_cursor(GTK_TREE_VIEW(A.tree), p, A.title_col, TRUE);
+    gtk_tree_path_free(p);
+    return TRUE;
+}
+
+static gboolean on_entry_key(GtkWidget *w, GdkEventKey *ev, gpointer d)
+{
+    (void)w; (void)d;
+    if (ev->keyval == GDK_KEY_Return || ev->keyval == GDK_KEY_KP_Enter || ev->keyval == GDK_KEY_Tab)
+        A.chain = TRUE;
+    return FALSE;
+}
+
+static void on_editing_started(GtkCellRenderer *r, GtkCellEditable *ed, gchar *path, gpointer d)
+{
+    (void)r; (void)path; (void)d;
+    A.chain = FALSE;
+    if (GTK_IS_ENTRY(ed)) g_signal_connect(ed, "key-press-event", G_CALLBACK(on_entry_key), NULL);
+}
+
+/* After Enter in a title: open the next audio track's title for editing. */
+static gboolean edit_next_idle(gpointer p)
+{
+    GtkTreePath *pt = p;
+    GtkTreeIter tmp;
+    gtk_tree_path_next(pt);
+    while (gtk_tree_model_get_iter(GTK_TREE_MODEL(A.store), &tmp, pt)) {
+        if (row_is_audio(pt)) {
+            gtk_tree_view_set_cursor(GTK_TREE_VIEW(A.tree), pt, A.title_col, TRUE);
+            break;
+        }
+        gtk_tree_path_next(pt);
+    }
+    gtk_tree_path_free(pt);
+    return G_SOURCE_REMOVE;
+}
+
+/* Restore titles/artists from the CDDB result (or clear them when there was none). */
+static void on_reset_titles(GtkWidget *w, gpointer d)
+{
+    (void)w; (void)d;
+    GtkTreeModel *m = GTK_TREE_MODEL(A.store);
+    GtkTreeIter it;
+    int i = 0;
+    for (gboolean ok = gtk_tree_model_get_iter_first(m, &it); ok;
+         ok = gtk_tree_model_iter_next(m, &it), i++) {
+        gboolean audio;
+        gtk_tree_model_get(m, &it, COL_AUDIO, &audio, -1);
+        if (!audio) continue;
+        const char *title = "", *tart = "";
+        if (A.have_disc && A.disc.meta.valid && i < A.disc.meta.ntracks) {
+            if (A.disc.meta.title[i]) title = A.disc.meta.title[i];
+            if (A.disc.meta.track_artist[i] && (!A.disc.meta.artist ||
+                strcmp(A.disc.meta.track_artist[i], A.disc.meta.artist)))
+                tart = A.disc.meta.track_artist[i];
+        }
+        gtk_list_store_set(A.store, &it, COL_TITLE, title, COL_ARTIST, tart, -1);
+    }
+}
+
 static void on_edited(GtkCellRendererText *r, gchar *path, gchar *text, gpointer col)
 {
     (void)r;
     GtkTreeIter it;
     if (!gtk_tree_model_get_iter_from_string(GTK_TREE_MODEL(A.store), &it, path)) return;
     gtk_list_store_set(A.store, &it, GPOINTER_TO_INT(col), text, -1);
+    if (GPOINTER_TO_INT(col) == COL_TITLE && A.chain) {
+        A.chain = FALSE;
+        g_idle_add(edit_next_idle, gtk_tree_path_new_from_string(path));
+    }
 }
 
 static void on_select_all(GtkWidget *w, gpointer data)
@@ -577,16 +670,26 @@ static GtkWidget *build_cd_tab(void)
     gtk_tree_view_append_column(GTK_TREE_VIEW(tree),
         gtk_tree_view_column_new_with_attributes("#", r, "text", COL_NUM, NULL));
     r = gtk_cell_renderer_text_new();
-    g_object_set(r, "editable", TRUE, NULL);
     g_signal_connect(r, "edited", G_CALLBACK(on_edited), GINT_TO_POINTER(COL_ARTIST));
-    gtk_tree_view_append_column(GTK_TREE_VIEW(tree),
-        gtk_tree_view_column_new_with_attributes("Artist (if different)", r, "text", COL_ARTIST, NULL));
+    g_signal_connect(r, "editing-started", G_CALLBACK(on_editing_started), NULL);
+    A.artist_col = gtk_tree_view_column_new_with_attributes("Artist (if different)", r,
+        "text", COL_ARTIST, "editable", COL_AUDIO, NULL);
+    gtk_tree_view_append_column(GTK_TREE_VIEW(tree), A.artist_col);
     r = gtk_cell_renderer_text_new();
-    g_object_set(r, "editable", TRUE, NULL);
     g_signal_connect(r, "edited", G_CALLBACK(on_edited), GINT_TO_POINTER(COL_TITLE));
-    GtkTreeViewColumn *tc = gtk_tree_view_column_new_with_attributes("Title", r, "text", COL_TITLE, NULL);
+    g_signal_connect(r, "editing-started", G_CALLBACK(on_editing_started), NULL);
+    GtkTreeViewColumn *tc = gtk_tree_view_column_new_with_attributes("Title (editable)", r,
+        "text", COL_TITLE, "editable", COL_AUDIO, NULL);
     gtk_tree_view_column_set_expand(tc, TRUE);
     gtk_tree_view_append_column(GTK_TREE_VIEW(tree), tc);
+    A.title_col = tc;
+    A.tree = tree;
+    g_signal_connect(tree, "row-activated", G_CALLBACK(on_row_activated), NULL);
+    g_signal_connect(tree, "key-press-event", G_CALLBACK(on_tree_key), NULL);
+    gtk_widget_set_tooltip_text(tree,
+        "Edit titles: double-click a track, or select it and press Enter or F2.\n"
+        "Enter saves and moves to the next track, Esc cancels. Artist is only needed "
+        "when it differs from the album artist.");
     r = gtk_cell_renderer_text_new();
     gtk_tree_view_append_column(GTK_TREE_VIEW(tree),
         gtk_tree_view_column_new_with_attributes("Length", r, "text", COL_LEN, NULL));
@@ -610,6 +713,10 @@ static GtkWidget *build_cd_tab(void)
     g_signal_connect(b0, "clicked", G_CALLBACK(on_select_all), GINT_TO_POINTER(0));
     gtk_box_pack_start(GTK_BOX(sel), b1, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(sel), b0, FALSE, FALSE, 0);
+    GtkWidget *br = gtk_button_new_with_label("Reset titles");
+    gtk_widget_set_tooltip_text(br, "Restore track titles and artists from the CDDB result (or clear them)");
+    g_signal_connect(br, "clicked", G_CALLBACK(on_reset_titles), NULL);
+    gtk_box_pack_start(GTK_BOX(sel), br, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(sel), gtk_separator_new(GTK_ORIENTATION_VERTICAL), FALSE, FALSE, 6);
     A.auto_chk = gtk_check_button_new_with_label("Automatic: de-emphasise tracks the disc flags");
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(A.auto_chk), TRUE);

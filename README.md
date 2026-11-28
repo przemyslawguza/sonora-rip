@@ -85,3 +85,11 @@ flagged) so the per-track flag is wrong or missing. De-emphasis can therefore be
 * **Enable it by hand** where the disc does not flag it: tick the box / `--deemph-tracks`.
 * Log and tags say `(manual)` / `MANUAL=1` only when you changed the outcome the
   flag would have given.
+
+## Editing track titles
+In the *Audio CD* tab every audio track's **Title** (and **Artist**, only needed when
+it differs from the album artist) can be edited before ripping:
+double-click the track, or select it and press **Enter** / **F2**. **Enter** saves and
+opens the next track's title (type a whole booklet in one go), **Esc** cancels.
+*Reset titles* restores the CDDB values. Edited titles are used for the file names
+(`NN-Title`) and the FLAC tags. Album artist, album, year and genre are the text boxes above the list.

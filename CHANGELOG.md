@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- GUI: easier title editing (double-click/Enter/F2, Enter continues with the next track,
+  data tracks not editable, "Reset titles" button).
+
 ## 1.0.0 - 2026-11-21
 First stable release.
 
