@@ -14,6 +14,8 @@ In SACD mode the external sacd_extract tool reads the disc/ISO and produces DSF
 files, optionally converted to PCM with ffmpeg.
 .SH FLAC
 With \fB\-\-format flac\fR, CD tracks are encoded losslessly with libFLAC (verification enabled) and tagged with TRACKNUMBER, ENCODER and the pre-emphasis flag / de-emphasis status.
+.SH OPTIONS
+\fB\-\-version\fR, \fB\-V\fR print the version and licence; \fB\-\-help\fR, \fB\-h\fR print the usage.
 .SH AUTOMATIC PRE-EMPHASIS
 By default (\fB\-\-deemph auto\fR) every track with the pre-emphasis flag set is de-emphasised.
 \fB\-\-deemph off\fR disables this; \fB\-\-deemph on\fR de-emphasises every track.

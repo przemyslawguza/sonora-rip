@@ -93,3 +93,7 @@ double-click the track, or select it and press **Enter** / **F2**. **Enter** sav
 opens the next track's title (type a whole booklet in one go), **Esc** cancels.
 *Reset titles* restores the CDDB values. Edited titles are used for the file names
 (`NN-Title`) and the FLAC tags. Album artist, album, year and genre are the text boxes above the list.
+
+## About / version
+GUI: **Help > About** (F1) shows the version, licence (GPL-2.0-or-later), project page
+and the libraries used; **File > Quit** is Ctrl+Q. CLI: `sonora-rip --version`.

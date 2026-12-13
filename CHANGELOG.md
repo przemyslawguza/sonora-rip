@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- GUI: menu bar with File > Quit (Ctrl+Q) and Help > About (F1): version, licence, project
+  page and the libraries used.
+- CLI: `sonora-rip --version` / `-V`, `--help` / `-h`.
+
 ## 1.0.1 - 2026-12-13
 Maintenance release.
 

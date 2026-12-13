@@ -16,6 +16,7 @@ static void usage(void)
 {
     puts("sonora-rip " VERSION "\n"
 "Usage:\n"
+"  sonora-rip --version | --help\n"
 "  sonora-rip cd   [-d DEV] [-o DIR] [-t N[-M]] [--deemph auto|on|off (default auto)] [--format wav|flac] [--flac-level 0-8]\n          [--deemph-tracks LIST] [--no-deemph-tracks LIST]\n          [--no-cddb] [--cddb-server HOST[:PORT]] [--cddb-http] [--cddb-match N] [--dither] [--fast]\n"
 "  sonora-rip sacd -i ISO|DEV|HOST[:2002] [-o DIR] [--multichannel] [--pcm [--rate HZ] [--bits 16|24] [--format wav|flac]]\n"
 "\nCDDB: artist/album/titles are fetched from gnudb.gnudb.org (port 8880; --cddb-http uses port 80)\n"
@@ -31,6 +32,13 @@ static void usage(void)
 int main(int argc, char **argv)
 {
     if (argc < 2) { usage(); return 2; }
+    if (!strcmp(argv[1], "--version") || !strcmp(argv[1], "-V")) {
+        puts("sonora-rip " VERSION "\n"
+             "Audio CD / SACD ripper with pre-emphasis correction, CDDB tagging and FLAC output.\n"
+             "License GPL-2.0-or-later, no warranty. https://github.com/przemyslawguza/sonora-rip");
+        return 0;
+    }
+    if (!strcmp(argv[1], "--help") || !strcmp(argv[1], "-h")) { usage(); return 0; }
     const char *mode = argv[1];
     cdrip_opts_t c = { .device = NULL, .outdir = ".", .deemph = DEEMPH_AUTO,
                        .paranoia = 1, .format = FMT_WAV, .flac_level = -1,

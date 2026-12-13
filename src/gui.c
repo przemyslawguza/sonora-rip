@@ -599,6 +599,66 @@ static gboolean on_delete(GtkWidget *w, GdkEvent *e, gpointer d)
     return FALSE;
 }
 
+/* ---------- menu: File / Help ---------- */
+static void on_quit(GtkWidget *w, gpointer d)
+{
+    (void)w; (void)d;
+    g_atomic_int_set(&A.cancel, 1);   /* a running rip stops and removes its partial file */
+    gtk_widget_destroy(A.win);
+}
+
+static void on_about(GtkWidget *w, gpointer d)
+{
+    (void)w; (void)d;
+    static const gchar *authors[] = { "Sonora Rip contributors", NULL };
+    static const gchar *libs[] = {
+        "libcdio / libcdio-paranoia (CD reading)", "libFLAC (FLAC encoding)",
+        "libcddb (gnudb.org metadata)", "GTK 3 (interface)",
+        "sacd-ripper / sacd_extract (SACD, optional)", "ffmpeg (DSD to PCM, optional)", NULL };
+    GtkWidget *dlg = gtk_about_dialog_new();
+    GtkAboutDialog *a = GTK_ABOUT_DIALOG(dlg);
+    gtk_about_dialog_set_program_name(a, "Sonora Rip");
+    gtk_about_dialog_set_version(a, VERSION);
+    gtk_about_dialog_set_comments(a,
+        "Audio CD ripper with Red Book pre-emphasis detection and de-emphasis, "
+        "CDDB tagging and FLAC output, plus an SACD extraction front-end.");
+    gtk_about_dialog_set_copyright(a, "Copyright \302\251 2026 Sonora Rip contributors");
+    gtk_about_dialog_set_license_type(a, GTK_LICENSE_GPL_2_0);   /* GPL-2.0-or-later */
+    gtk_about_dialog_set_website(a, "https://github.com/przemyslawguza/sonora-rip");
+    gtk_about_dialog_set_authors(a, authors);
+    gtk_about_dialog_add_credit_section(a, "Built with", libs);
+    gtk_about_dialog_set_logo_icon_name(a, "media-optical-audio");
+    gtk_window_set_transient_for(GTK_WINDOW(dlg), GTK_WINDOW(A.win));
+    gtk_dialog_run(GTK_DIALOG(dlg));
+    gtk_widget_destroy(dlg);
+}
+
+static GtkWidget *build_menubar(void)
+{
+    GtkAccelGroup *accel = gtk_accel_group_new();
+    gtk_window_add_accel_group(GTK_WINDOW(A.win), accel);
+
+    GtkWidget *bar = gtk_menu_bar_new();
+    GtkWidget *file = gtk_menu_item_new_with_mnemonic("_File");
+    GtkWidget *help = gtk_menu_item_new_with_mnemonic("_Help");
+    GtkWidget *fm = gtk_menu_new(), *hm = gtk_menu_new();
+    GtkWidget *quit = gtk_menu_item_new_with_mnemonic("_Quit");
+    GtkWidget *about = gtk_menu_item_new_with_mnemonic("_About");
+
+    gtk_widget_add_accelerator(quit, "activate", accel, GDK_KEY_q, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE);
+    gtk_widget_add_accelerator(about, "activate", accel, GDK_KEY_F1, 0, GTK_ACCEL_VISIBLE);
+    g_signal_connect(quit, "activate", G_CALLBACK(on_quit), NULL);
+    g_signal_connect(about, "activate", G_CALLBACK(on_about), NULL);
+
+    gtk_menu_shell_append(GTK_MENU_SHELL(fm), quit);
+    gtk_menu_shell_append(GTK_MENU_SHELL(hm), about);
+    gtk_menu_item_set_submenu(GTK_MENU_ITEM(file), fm);
+    gtk_menu_item_set_submenu(GTK_MENU_ITEM(help), hm);
+    gtk_menu_shell_append(GTK_MENU_SHELL(bar), file);
+    gtk_menu_shell_append(GTK_MENU_SHELL(bar), help);
+    return bar;
+}
+
 /* ---------- UI construction ---------- */
 static GtkWidget *label(const char *s)
 {
@@ -815,6 +875,8 @@ int main(int argc, char **argv)
     GtkWidget *root = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
     gtk_container_set_border_width(GTK_CONTAINER(root), 6);
     gtk_container_add(GTK_CONTAINER(A.win), root);
+
+    gtk_box_pack_start(GTK_BOX(root), build_menubar(), FALSE, FALSE, 0);
 
     A.notebook = gtk_notebook_new();
     gtk_notebook_append_page(GTK_NOTEBOOK(A.notebook), build_cd_tab(), gtk_label_new("Audio CD"));
