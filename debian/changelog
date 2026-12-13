@@ -1,3 +1,11 @@
+sonora-rip (1.0.2) trixie; urgency=low
+
+  * GUI: menu bar with File > Quit (Ctrl+Q) and Help > About (F1) showing
+    version, licence, project page and the libraries used.
+  * CLI: add --version / -V and --help / -h.
+
+ -- Sonora Rip Maintainers <sonora-rip@example.org>  Sun, 13 Dec 2026 18:00:00 +0000
+
 sonora-rip (1.0.1) trixie; urgency=low
 
   * GUI: easier track title editing (double-click/Enter/F2, Enter continues
