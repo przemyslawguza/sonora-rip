@@ -12,4 +12,4 @@ Before tagging a stable version, on real hardware (amd64 and, if possible, arm64
 7. GUI: Refresh with and without a disc, edit titles, untick tracks, Cancel mid-track
    (partial file must be deleted).
 8. SACD: ISO input with `sacd_extract` installed; check the flags against `sacd_extract --help`.
-9. `git tag -a v1.0.0 -m "sonora-rip 1.0.0" && git push origin v1.0.0`; `make dist`.
+9. `git tag -a vX.Y.Z -m "sonora-rip X.Y.Z" && git push origin vX.Y.Z`; `make dist`.

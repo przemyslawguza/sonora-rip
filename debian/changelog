@@ -1,3 +1,10 @@
+sonora-rip (1.0.1) trixie; urgency=low
+
+  * GUI: easier track title editing (double-click/Enter/F2, Enter continues
+    with the next track, "Reset titles" button, data tracks not editable).
+
+ -- Sonora Rip Maintainers <sonora-rip@example.org>  Sun, 13 Dec 2026 12:00:00 +0000
+
 sonora-rip (1.0.0) trixie; urgency=medium
 
   * First stable release.

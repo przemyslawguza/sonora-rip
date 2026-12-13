@@ -1,5 +1,5 @@
 # Portable build: native or cross (e.g. make CC=aarch64-linux-gnu-gcc PKG_CONFIG=aarch64-linux-gnu-pkg-config)
-VERSION  ?= 1.0.0
+VERSION  ?= 1.0.1
 PREFIX   ?= /usr
 DESTDIR  ?=
 CC       ?= cc

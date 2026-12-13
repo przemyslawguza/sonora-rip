@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
-- GUI: easier title editing (double-click/Enter/F2, Enter continues with the next track,
-  data tracks not editable, "Reset titles" button).
+## 1.0.1 - 2026-12-13
+Maintenance release.
+
+### Changed
+- GUI: track titles are easier to edit: double-click or Enter on a track, or F2;
+  Enter saves and continues with the next track, Esc cancels; data tracks are not
+  editable; new "Reset titles" button restores the CDDB values.
 
 ## 1.0.0 - 2026-11-21
 First stable release.
