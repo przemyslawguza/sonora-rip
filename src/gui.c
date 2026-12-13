@@ -12,7 +12,7 @@
 #include "meta.h"
 
 #ifndef VERSION
-#define VERSION "1.0.2"
+#define VERSION "1.0.3"
 #endif
 /* an empty -DVERSION="" must never produce a blank release in the UI */
 #define SR_VERSION (VERSION[0] ? VERSION : "unknown")

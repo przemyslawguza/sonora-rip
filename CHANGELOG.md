@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.0.3 - 2026-12-14
+Maintenance release.
+
+### Changed
 - Build: the version can no longer be changed by an exported `VERSION` environment variable
   or lost with `make CFLAGS=...` (it previously could be blank or missing in the program).
 - GUI: `sonora-rip-gui --version`; the log pane starts with "sonora-rip-gui X.Y.Z (GTK ...)";

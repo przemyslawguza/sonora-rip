@@ -1,6 +1,6 @@
 # Portable build: native or cross (e.g. make CC=aarch64-linux-gnu-gcc PKG_CONFIG=aarch64-linux-gnu-pkg-config)
 # := on purpose: an exported VERSION in the user's shell must not change the build
-VERSION  := 1.0.2
+VERSION  := 1.0.3
 PREFIX   ?= /usr
 DESTDIR  ?=
 CC       ?= cc

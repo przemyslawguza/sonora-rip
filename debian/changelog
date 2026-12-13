@@ -1,3 +1,13 @@
+sonora-rip (1.0.3) trixie; urgency=low
+
+  * GUI: track list about 2/3 taller; window size adapts to small screens.
+  * GUI: Help > About shows the release (window title, header and text) and the
+    GTK version; sonora-rip-gui --version; version line at the top of the log.
+  * Build: VERSION can no longer be altered by an exported VERSION environment
+    variable or lost with "make CFLAGS=...".
+
+ -- Sonora Rip Maintainers <sonora-rip@example.org>  Mon, 14 Dec 2026 12:00:00 +0000
+
 sonora-rip (1.0.2) trixie; urgency=low
 
   * GUI: menu bar with File > Quit (Ctrl+Q) and Help > About (F1) showing
