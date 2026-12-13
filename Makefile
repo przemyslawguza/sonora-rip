@@ -1,11 +1,13 @@
 # Portable build: native or cross (e.g. make CC=aarch64-linux-gnu-gcc PKG_CONFIG=aarch64-linux-gnu-pkg-config)
-VERSION  ?= 1.0.2
+# := on purpose: an exported VERSION in the user's shell must not change the build
+VERSION  := 1.0.2
 PREFIX   ?= /usr
 DESTDIR  ?=
 CC       ?= cc
 PKG_CONFIG ?= pkg-config
 CFLAGS   ?= -O2 -g
-CFLAGS   += -Wall -Wextra -std=gnu11 -DVERSION=\"$(VERSION)\" \
+# `override`: keep -DVERSION even when the user runs `make CFLAGS=...`
+override CFLAGS += -Wall -Wextra -std=gnu11 -DVERSION=\"$(VERSION)\" \
             $(shell $(PKG_CONFIG) --cflags libcdio libcdio_paranoia libcdio_cdda flac libcddb 2>/dev/null)
 LDLIBS   += $(shell $(PKG_CONFIG) --libs libcdio_paranoia libcdio_cdda libcdio flac libcddb 2>/dev/null) -lm
 

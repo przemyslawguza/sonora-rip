@@ -14,6 +14,8 @@
 #ifndef VERSION
 #define VERSION "1.0.2"
 #endif
+/* an empty -DVERSION="" must never produce a blank release in the UI */
+#define SR_VERSION (VERSION[0] ? VERSION : "unknown")
 
 #define AUTO_DEV "(auto-detect)"
 
@@ -641,17 +643,17 @@ static void on_about(GtkWidget *w, gpointer d)
         "libcddb (gnudb.org metadata)", "GTK 3 (interface)",
         "sacd-ripper / sacd_extract (SACD, optional)", "ffmpeg (DSD to PCM, optional)", NULL };
     char title[96], comments[512];
-    snprintf(title, sizeof title, "About Sonora Rip %s", VERSION);
+    snprintf(title, sizeof title, "About Sonora Rip %s", SR_VERSION);
     snprintf(comments, sizeof comments,
         "Release %s\n\n"
         "Audio CD ripper with Red Book pre-emphasis detection and de-emphasis, "
         "CDDB tagging and FLAC output, plus an SACD extraction front-end.\n\n"
         "Running with GTK %u.%u.%u",
-        VERSION, gtk_get_major_version(), gtk_get_minor_version(), gtk_get_micro_version());
+        SR_VERSION, gtk_get_major_version(), gtk_get_minor_version(), gtk_get_micro_version());
     GtkWidget *dlg = gtk_about_dialog_new();
     GtkAboutDialog *a = GTK_ABOUT_DIALOG(dlg);
     gtk_about_dialog_set_program_name(a, "Sonora Rip");
-    gtk_about_dialog_set_version(a, VERSION);
+    gtk_about_dialog_set_version(a, SR_VERSION);
     gtk_about_dialog_set_comments(a, comments);
     gtk_window_set_title(GTK_WINDOW(dlg), title);
     gtk_about_dialog_set_copyright(a, "Copyright \302\251 2026 Sonora Rip contributors");
@@ -898,9 +900,17 @@ static GtkWidget *build_sacd_tab(void)
 
 int main(int argc, char **argv)
 {
+    /* answer before touching the display, so it also works over ssh / without X */
+    for (int i = 1; i < argc; i++)
+        if (!strcmp(argv[i], "--version") || !strcmp(argv[i], "-V")) {
+            printf("sonora-rip-gui %s\n", SR_VERSION);
+            return 0;
+        }
     gtk_init(&argc, &argv);
     A.win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_title(GTK_WINDOW(A.win), "sonora-rip " VERSION);
+    char wtitle[96];
+    snprintf(wtitle, sizeof wtitle, "sonora-rip %s", SR_VERSION);
+    gtk_window_set_title(GTK_WINDOW(A.win), wtitle);
     gtk_window_set_default_size(GTK_WINDOW(A.win), DEFAULT_WIN_W, initial_window_height());
     g_signal_connect(A.win, "delete-event", G_CALLBACK(on_delete), NULL);
     g_signal_connect(A.win, "destroy", G_CALLBACK(gtk_main_quit), NULL);
@@ -949,6 +959,12 @@ int main(int argc, char **argv)
     gtk_container_add(GTK_CONTAINER(lsw), A.logview);
     gtk_box_pack_start(GTK_BOX(root), lsw, FALSE, FALSE, 0);
 
+    {
+        char line[160];
+        snprintf(line, sizeof line, "sonora-rip-gui %s (GTK %u.%u.%u)\n", SR_VERSION,
+                 gtk_get_major_version(), gtk_get_minor_version(), gtk_get_micro_version());
+        log_append(line);
+    }
     gtk_widget_show_all(A.win);
     g_idle_add(startup_scan, NULL);
     gtk_main();

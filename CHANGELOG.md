@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Build: the version can no longer be changed by an exported `VERSION` environment variable
+  or lost with `make CFLAGS=...` (it previously could be blank or missing in the program).
+- GUI: `sonora-rip-gui --version`; the log pane starts with "sonora-rip-gui X.Y.Z (GTK ...)";
+  an empty version is shown as "unknown" instead of blank.
 - GUI: the track list is about 2/3 taller (window 900x840, list at least 300 px; shrinks
   automatically on small screens).
 - GUI: Help > About shows the release in the window title, the header and the text
