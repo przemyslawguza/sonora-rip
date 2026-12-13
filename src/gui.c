@@ -17,6 +17,11 @@
 
 #define AUTO_DEV "(auto-detect)"
 
+#define DEFAULT_WIN_W 900
+#define DEFAULT_WIN_H 840          /* was 720 */
+#define TRACK_LIST_MIN_H 300       /* track list was about 180 px (7-8 rows); now ~2/3 taller */
+#define OTHER_WIDGETS_H 540        /* rough height of everything that is not the track list */
+
 enum { COL_RIP, COL_NUM, COL_ARTIST, COL_TITLE, COL_LEN, COL_PRE, COL_AUDIO, COL_DEEMPH, NCOLS };
 enum { M_LOG, M_PROGRESS, M_SCAN_DONE, M_RIP_DONE, M_SACD_DONE };
 
@@ -52,7 +57,27 @@ static App A;
 static void on_deemph_set(GtkWidget *w, gpointer data);
 
 /* ---------- helpers ---------- */
-static char *sdup(const char *s) { return strdup(s ? s : ""); }
+
+/* Default window height, reduced on small screens so the window stays on screen. */
+static int initial_window_height(void)
+{
+    int h = DEFAULT_WIN_H;
+    GdkDisplay *dpy = gdk_display_get_default();
+    GdkMonitor *mon = dpy ? gdk_display_get_primary_monitor(dpy) : NULL;
+    if (!mon && dpy) mon = gdk_display_get_monitor(dpy, 0);
+    if (mon) {
+        GdkRectangle wa;
+        gdk_monitor_get_workarea(mon, &wa);
+        if (wa.height > 0 && h > wa.height - 40) h = wa.height - 40;
+    }
+    return h;
+}
+
+static int track_list_min_height(void)
+{
+    int v = initial_window_height() - OTHER_WIDGETS_H;
+    return v > TRACK_LIST_MIN_H ? TRACK_LIST_MIN_H : (v < 150 ? 150 : v);
+}
 static char *sdup_or_null(const char *s) { return (s && *s) ? strdup(s) : NULL; }
 
 static void parse_server(const char *in, char **host, int *port)
@@ -615,13 +640,20 @@ static void on_about(GtkWidget *w, gpointer d)
         "libcdio / libcdio-paranoia (CD reading)", "libFLAC (FLAC encoding)",
         "libcddb (gnudb.org metadata)", "GTK 3 (interface)",
         "sacd-ripper / sacd_extract (SACD, optional)", "ffmpeg (DSD to PCM, optional)", NULL };
+    char title[96], comments[512];
+    snprintf(title, sizeof title, "About Sonora Rip %s", VERSION);
+    snprintf(comments, sizeof comments,
+        "Release %s\n\n"
+        "Audio CD ripper with Red Book pre-emphasis detection and de-emphasis, "
+        "CDDB tagging and FLAC output, plus an SACD extraction front-end.\n\n"
+        "Running with GTK %u.%u.%u",
+        VERSION, gtk_get_major_version(), gtk_get_minor_version(), gtk_get_micro_version());
     GtkWidget *dlg = gtk_about_dialog_new();
     GtkAboutDialog *a = GTK_ABOUT_DIALOG(dlg);
     gtk_about_dialog_set_program_name(a, "Sonora Rip");
     gtk_about_dialog_set_version(a, VERSION);
-    gtk_about_dialog_set_comments(a,
-        "Audio CD ripper with Red Book pre-emphasis detection and de-emphasis, "
-        "CDDB tagging and FLAC output, plus an SACD extraction front-end.");
+    gtk_about_dialog_set_comments(a, comments);
+    gtk_window_set_title(GTK_WINDOW(dlg), title);
     gtk_about_dialog_set_copyright(a, "Copyright \302\251 2026 Sonora Rip contributors");
     gtk_about_dialog_set_license_type(a, GTK_LICENSE_GPL_2_0);   /* GPL-2.0-or-later */
     gtk_about_dialog_set_website(a, "https://github.com/przemyslawguza/sonora-rip");
@@ -763,6 +795,7 @@ static GtkWidget *build_cd_tab(void)
                                                  "activatable", COL_AUDIO, NULL));
     GtkWidget *sw = gtk_scrolled_window_new(NULL, NULL);
     gtk_container_add(GTK_CONTAINER(sw), tree);
+    gtk_scrolled_window_set_min_content_height(GTK_SCROLLED_WINDOW(sw), track_list_min_height());
     gtk_widget_set_vexpand(sw, TRUE);
     gtk_box_pack_start(GTK_BOX(box), sw, TRUE, TRUE, 0);
 
@@ -868,7 +901,7 @@ int main(int argc, char **argv)
     gtk_init(&argc, &argv);
     A.win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_window_set_title(GTK_WINDOW(A.win), "sonora-rip " VERSION);
-    gtk_window_set_default_size(GTK_WINDOW(A.win), 900, 720);
+    gtk_window_set_default_size(GTK_WINDOW(A.win), DEFAULT_WIN_W, initial_window_height());
     g_signal_connect(A.win, "delete-event", G_CALLBACK(on_delete), NULL);
     g_signal_connect(A.win, "destroy", G_CALLBACK(gtk_main_quit), NULL);
 

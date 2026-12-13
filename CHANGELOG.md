@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- GUI: the track list is about 2/3 taller (window 900x840, list at least 300 px; shrinks
+  automatically on small screens).
+- GUI: Help > About shows the release in the window title, the header and the text
+  (plus the GTK version in use).
+
 ## 1.0.2 - 2026-12-13
 Maintenance release.
 
