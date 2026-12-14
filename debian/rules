@@ -1,4 +1,6 @@
 #!/usr/bin/make -f
+# defines DEB_VERSION_UPSTREAM (it was empty before, giving a blank version in the .deb)
+include /usr/share/dpkg/pkg-info.mk
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 %:
 	dh $@

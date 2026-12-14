@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- Debian: `debian/rules` now defines `DEB_VERSION_UPSTREAM`; before, the .deb was built
+  with an empty version (blank release in the GUI, `--version` printed no number).
+- Build: refuses to build with an empty `VERSION`; `make install` verifies and prints what it
+  installed (and hints at `hash -r`); new `make uninstall`.
+
 ## 1.0.3 - 2026-12-14
 Maintenance release.
 

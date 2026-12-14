@@ -1,6 +1,9 @@
 # Portable build: native or cross (e.g. make CC=aarch64-linux-gnu-gcc PKG_CONFIG=aarch64-linux-gnu-pkg-config)
 # := on purpose: an exported VERSION in the user's shell must not change the build
 VERSION  := 1.0.3
+ifeq ($(strip $(VERSION)),)
+$(error VERSION is empty - refusing to build a program without a version)
+endif
 PREFIX   ?= /usr
 DESTDIR  ?=
 CC       ?= cc
@@ -48,9 +51,17 @@ ifneq ($(HAVE_GTK),)
 	install -D -m 0644 data/sonora-rip.desktop $(DESTDIR)$(PREFIX)/share/applications/sonora-rip.desktop
 endif
 	install -D -m 0644 docs/sonora-rip.1 $(DESTDIR)$(PREFIX)/share/man/man1/sonora-rip.1
+	@test -x $(DESTDIR)$(PREFIX)/bin/sonora-rip || { echo "ERROR: $(DESTDIR)$(PREFIX)/bin/sonora-rip was not installed"; exit 1; }
+	@echo "Installed under $(DESTDIR)$(PREFIX): bin/sonora-rip$(if $(HAVE_GTK), bin/sonora-rip-gui)"
+	@echo "If the shell still reports 'No such file or directory' for an older location, run: hash -r"
+
+uninstall:
+	rm -f $(DESTDIR)$(PREFIX)/bin/sonora-rip $(DESTDIR)$(PREFIX)/bin/sonora-rip-gui \
+	      $(DESTDIR)$(PREFIX)/share/applications/sonora-rip.desktop \
+	      $(DESTDIR)$(PREFIX)/share/man/man1/sonora-rip.1
 # Source tarball of the committed tree: make dist  ->  sonora-rip-$(VERSION).tar.gz
 dist:
 	git archive --format=tar.gz --prefix=sonora-rip-$(VERSION)/ -o sonora-rip-$(VERSION).tar.gz HEAD
 clean:
 	rm -f $(OBJ) src/gui.o sonora-rip sonora-rip-gui tests/test_deemph tests/test_util
-.PHONY: all check install clean dist
+.PHONY: all check install uninstall clean dist
