@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.0.4 - 2026-12-14
+Maintenance release (Debian package fix).
+
+### Fixed
 - Debian: `debian/rules` now defines `DEB_VERSION_UPSTREAM`; before, the .deb was built
   with an empty version (blank release in the GUI, `--version` printed no number).
 - Build: refuses to build with an empty `VERSION`; `make install` verifies and prints what it

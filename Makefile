@@ -1,6 +1,6 @@
 # Portable build: native or cross (e.g. make CC=aarch64-linux-gnu-gcc PKG_CONFIG=aarch64-linux-gnu-pkg-config)
 # := on purpose: an exported VERSION in the user's shell must not change the build
-VERSION  := 1.0.3
+VERSION  := 1.0.4
 ifeq ($(strip $(VERSION)),)
 $(error VERSION is empty - refusing to build a program without a version)
 endif

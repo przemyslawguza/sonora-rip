@@ -1,3 +1,13 @@
+sonora-rip (1.0.4) trixie; urgency=medium
+
+  * debian/rules: define DEB_VERSION_UPSTREAM (pkg-info.mk). The package was
+    built with an empty VERSION, so the GUI showed no release and --version
+    printed no number.
+  * Makefile: refuse to build with an empty VERSION; "make install" verifies
+    and prints what it installed; add "make uninstall".
+
+ -- Sonora Rip Maintainers <sonora-rip@example.org>  Mon, 14 Dec 2026 18:00:00 +0000
+
 sonora-rip (1.0.3) trixie; urgency=low
 
   * GUI: track list about 2/3 taller; window size adapts to small screens.

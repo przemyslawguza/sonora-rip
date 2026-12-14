@@ -6,7 +6,7 @@
 #include <string.h>
 
 #ifndef VERSION
-#define VERSION "1.0.3"
+#define VERSION "1.0.4"
 #endif
 
 static char *dup(const char *s) { return s && *s ? strdup(s) : NULL; }
